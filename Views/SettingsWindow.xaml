@@ -1,0 +1,558 @@
+<Window x:Class="LiquidDock.Views.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="LiquidDock Studio"
+        Width="920"
+        Height="660"
+        MinWidth="820"
+        MinHeight="560"
+        WindowStyle="None"
+        ResizeMode="CanResizeWithGrip"
+        WindowStartupLocation="CenterScreen"
+        Background="#111113"
+        Foreground="#F4F4F5"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <!-- Minimal anodized scrollbar -->
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="MinWidth" Value="6"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Grid Background="Transparent">
+                            <Track x:Name="PART_Track" IsDirectionReversed="True">
+                                <Track.Thumb>
+                                    <Thumb>
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border Background="#2E2E34" CornerRadius="3" Margin="1,2"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Tactile pill toggle switch (replaces default white Windows checkbox) -->
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="#E4E4E7"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="#01000000">
+                            <Border x:Name="Track"
+                                    DockPanel.Dock="Right"
+                                    Width="38" Height="20"
+                                    CornerRadius="10"
+                                    Background="#27272B"
+                                    BorderBrush="#36363C"
+                                    BorderThickness="1"
+                                    VerticalAlignment="Center">
+                                <Border x:Name="Thumb"
+                                        Width="14" Height="14"
+                                        CornerRadius="7"
+                                        Background="#A1A1AA"
+                                        HorizontalAlignment="Left"
+                                        Margin="2,0,0,0"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="#FF6A3D"/>
+                                <Setter TargetName="Track" Property="BorderBrush" Value="#FF855E"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Thumb" Property="Margin" Value="0,0,2,0"/>
+                                <Setter TargetName="Thumb" Property="Background" Value="#FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="Opacity" Value="0.92"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Precision anodized slider -->
+        <Style TargetType="Slider">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid VerticalAlignment="Center" Height="22">
+                            <Border Height="3" CornerRadius="1.5" Background="#2A2A30" VerticalAlignment="Center"/>
+                            <Track x:Name="PART_Track">
+                                <Track.DecreaseRepeatButton>
+                                    <RepeatButton Command="Slider.DecreaseLarge">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Height="3" CornerRadius="1.5" Background="#FF6A3D" VerticalAlignment="Center"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.DecreaseRepeatButton>
+                                <Track.IncreaseRepeatButton>
+                                    <RepeatButton Command="Slider.IncreaseLarge">
+                                        <RepeatButton.Template>
+                                            <ControlTemplate TargetType="RepeatButton">
+                                                <Border Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </RepeatButton.Template>
+                                    </RepeatButton>
+                                </Track.IncreaseRepeatButton>
+                                <Track.Thumb>
+                                    <Thumb Width="14" Height="14">
+                                        <Thumb.Template>
+                                            <ControlTemplate TargetType="Thumb">
+                                                <Border CornerRadius="7" Background="#F4F4F5" BorderBrush="#111113" BorderThickness="1.5"/>
+                                            </ControlTemplate>
+                                        </Thumb.Template>
+                                    </Thumb>
+                                </Track.Thumb>
+                            </Track>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Top Segmented Tab Button -->
+        <Style x:Key="SegTabBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#8E8E96"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="14,7"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#20FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Structural Section Surface -->
+        <Style x:Key="PanelBox" TargetType="Border">
+            <Setter Property="Background" Value="#17171A"/>
+            <Setter Property="BorderBrush" Value="#25252A"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="18,15"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+
+        <Style x:Key="SectionEyebrow" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Segoe UI"/>
+            <Setter Property="FontSize" Value="10.5"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#71717A"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <Style x:Key="MonoValue" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas, Segoe UI"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#FF855E"/>
+            <Setter Property="TextAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="ActionBtn" TargetType="Button">
+            <Setter Property="Background" Value="#232328"/>
+            <Setter Property="Foreground" Value="#E4E4E7"/>
+            <Setter Property="BorderBrush" Value="#323238"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="13,7"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Medium"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2E2E35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button" BasedOn="{StaticResource ActionBtn}">
+            <Setter Property="Background" Value="#FF6A3D"/>
+            <Setter Property="BorderBrush" Value="#FF855E"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+    </Window.Resources>
+
+    <Border BorderBrush="#26262C" BorderThickness="1" Background="#111113">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="54"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="52"/>
+            </Grid.RowDefinitions>
+
+            <!-- Custom Draggable Studio Title Bar + Top Segmented Rail -->
+            <Border Grid.Row="0" Background="#141417" BorderBrush="#232328" BorderThickness="0,0,0,1" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown" Padding="18,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Brand Mark -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Source="pack://application:,,,/Assets/app-logo.png" Width="22" Height="22" Margin="0,0,9,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="LIQUIDDOCK" FontFamily="Cascadia Mono, Consolas" FontSize="13.5" FontWeight="Bold" Foreground="#F4F4F5" VerticalAlignment="Center"/>
+                        <TextBlock Text="STUDIO" FontFamily="Cascadia Mono, Consolas" FontSize="11" Foreground="#71717A" Margin="6,2,0,0" VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Centered Segmented Navigation Rail -->
+                    <Border Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#0D0D0F" BorderBrush="#25252B" BorderThickness="1" CornerRadius="9" Padding="3">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="NavThemesBtn" Style="{StaticResource SegTabBtn}" Content="Look" Click="NavThemes_Click"/>
+                            <Button x:Name="NavDockBtn" Style="{StaticResource SegTabBtn}" Content="Motion" Click="NavDock_Click"/>
+                            <Button x:Name="NavNotchBtn" Style="{StaticResource SegTabBtn}" Content="Notch" Click="NavNotch_Click"/>
+                            <Button x:Name="NavSystemBtn" Style="{StaticResource SegTabBtn}" Content="System" Click="NavSystem_Click"/>
+                            <Button x:Name="NavPinsBtn" Style="{StaticResource SegTabBtn}" Content="Apps" Click="NavPins_Click"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Window Controls -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Click="MinimizeBtn_Click" Width="28" Height="28" Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" Content="—" Cursor="Hand" Margin="0,0,4,0"/>
+                        <Button Click="DoneBtn_Click" Width="28" Height="28" Background="Transparent" BorderThickness="0" Foreground="#A1A1AA" Content="✕" Cursor="Hand"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Live Miniature Dock Preview Stage -->
+            <Border Grid.Row="1" Margin="20,14,20,0" CornerRadius="12" BorderBrush="#26262C" BorderThickness="1" Height="76" ClipToBounds="True">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#162133" Offset="0"/>
+                        <GradientStop Color="#1A1826" Offset="0.55"/>
+                        <GradientStop Color="#12171D" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid>
+                    <TextBlock x:Name="ActiveThemeBadge"
+                               Text="APPLE CLEAR GLASS  ·  LIQUID WAVE"
+                               FontFamily="Cascadia Mono, Consolas"
+                               FontSize="10"
+                               Foreground="#8E9BAE"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Top"
+                               Margin="14,9,0,0"/>
+
+                    <!-- Live Preview Pill -->
+                    <Border x:Name="PreviewStagePill"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,0,11"
+                            Height="34"
+                            CornerRadius="17"
+                            BorderThickness="1"
+                            Padding="12,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="14" Height="14" CornerRadius="3" Background="#F4F4F5" Margin="0,0,8,0"/>
+                            <Border Width="15" Height="15" CornerRadius="4" Background="#FACC15" Margin="0,0,8,0"/>
+                            <Border Width="18" Height="18" CornerRadius="9" Background="#38BDF8" Margin="0,-4,8,0"/>
+                            <Border Width="15" Height="15" CornerRadius="4" Background="#FB923C" Margin="0,0,8,0"/>
+                            <Border Width="15" Height="15" CornerRadius="7" Background="#818CF8" Margin="0,0,10,0"/>
+                            <Rectangle Width="1" Height="14" Fill="#40FFFFFF" Margin="0,0,10,0"/>
+                            <TextBlock x:Name="PreviewStageClock" Text="12:30 AM" FontSize="10.5" FontWeight="SemiBold" Foreground="#F4F4F5" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- Main Scrollable Inspector -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Margin="20,12,16,8" Padding="0,0,6,0">
+                <StackPanel>
+                    <!-- PAGE 1: Look (Themes & Shapes) -->
+                    <StackPanel x:Name="PageThemes">
+                        <Border Style="{StaticResource PanelBox}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionEyebrow}" Text="SURFACE PALETTE"/>
+                                <WrapPanel x:Name="ThemeCardsPanel"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{StaticResource PanelBox}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionEyebrow}" Text="DOCK GEOMETRY"/>
+                                    <WrapPanel x:Name="DockDesignCardsPanel"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Grid.Column="2" Style="{StaticResource PanelBox}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource SectionEyebrow}" Text="NOTCH FORM &amp; GLASS"/>
+                                    <WrapPanel x:Name="NotchDesignCardsPanel" Margin="0,0,0,8"/>
+                                    <Grid Margin="0,6,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="100"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="46"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="Glass tint" VerticalAlignment="Center" Foreground="#D4D4D8" FontSize="12.5"/>
+                                        <Slider x:Name="GlassOpacitySlider" Grid.Column="1" Minimum="0.16" Maximum="0.88" SmallChange="0.02" ValueChanged="Slider_Changed"/>
+                                        <TextBlock x:Name="GlassOpacityVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="38%"/>
+                                    </Grid>
+                                    <CheckBox x:Name="WallpaperBlurChk" Content="Blurred wallpaper refraction" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- PAGE 2: Motion & Sizing -->
+                    <StackPanel x:Name="PageDock" Visibility="Collapsed">
+                        <Border Style="{StaticResource PanelBox}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionEyebrow}" Text="DOCK PROPORTIONS &amp; WAVE"/>
+                                <CheckBox x:Name="EnableBottomDockChk" Content="Show bottom dock" Checked="Option_Changed" Unchecked="Option_Changed"/>
+
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Icon size" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="IconSizeSlider" Grid.Column="1" Minimum="22" Maximum="44" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="IconSizeVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="30px"/>
+                                </Grid>
+
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Hover zoom" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="MagScaleSlider" Grid.Column="1" Minimum="1.0" Maximum="2.1" SmallChange="0.05" LargeChange="0.1" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="MagScaleVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="1.60x"/>
+                                </Grid>
+
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Wave bulge" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="WaveBulgeSlider" Grid.Column="1" Minimum="0" Maximum="28" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="WaveBulgeVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="16px"/>
+                                </Grid>
+
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Bottom gap" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="BottomMarginSlider" Grid.Column="1" Minimum="2" Maximum="28" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="BottomMarginVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="10px"/>
+                                </Grid>
+
+                                <Grid Margin="0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Corner radius" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="CornerRadiusSlider" Grid.Column="1" Minimum="8" Maximum="28" TickFrequency="1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="CornerRadiusVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="22px"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PanelBox}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionEyebrow}" Text="RENDER ENGINE &amp; ITEMS"/>
+                                <WrapPanel x:Name="PerfModeCardsPanel" Margin="0,0,0,10"/>
+                                <CheckBox x:Name="DockAutoHideChk" Content="Auto-hide dock until cursor hits bottom edge" Checked="Option_Changed" Unchecked="Option_Changed"/>
+
+                                <Grid Margin="0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Hide delay" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="HideDelaySlider" Grid.Column="1" Minimum="0.0" Maximum="5.0" SmallChange="0.1" TickFrequency="0.1" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="HideDelayVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="0.6s"/>
+                                </Grid>
+
+                                <Grid Margin="0,6,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Hide smoothness" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="HideSmoothnessSlider" Grid.Column="1" Minimum="0.20" Maximum="1.00" SmallChange="0.05" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="HideSmoothnessVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="65%"/>
+                                </Grid>
+
+                                <CheckBox x:Name="AutoHideFullscreenChk" Content="Hide dock and notch in fullscreen apps" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="ShowStartChk" Content="Start button" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="ShowTrayChk" Content="Tray and Quick Settings icons" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="ShowClockChk" Content="Clock and date" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="ShowUnpinnedChk" Content="Show unpinned open apps" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="ShowExtraBarChk" Content="Show extra control bar beside dock" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 3: Top Notch -->
+                    <StackPanel x:Name="PageNotch" Visibility="Collapsed">
+                        <Border Style="{StaticResource PanelBox}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionEyebrow}" Text="TOP MEDIA NOTCH"/>
+                                <CheckBox x:Name="EnableTopNotchChk" Content="Enable top media notch" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="NotchAutoExpandChk" Content="Pop open briefly when track changes" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="NotchHideIdleChk" Content="Hide notch when nothing is playing" Checked="Option_Changed" Unchecked="Option_Changed"/>
+
+                                <Grid Margin="0,10,0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Idle width" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="NotchCompactWidthSlider" Grid.Column="1" Minimum="165" Maximum="300" TickFrequency="2" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="NotchCompactWidthVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="216px"/>
+                                </Grid>
+
+                                <Grid Margin="0,6">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="180"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="56"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="Expanded width" VerticalAlignment="Center" Foreground="#D4D4D8"/>
+                                    <Slider x:Name="NotchExpandedWidthSlider" Grid.Column="1" Minimum="360" Maximum="500" TickFrequency="4" IsSnapToTickEnabled="True" ValueChanged="Slider_Changed"/>
+                                    <TextBlock x:Name="NotchExpandedWidthVal" Grid.Column="2" Style="{StaticResource MonoValue}" Text="416px"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 4: System & Taskbar -->
+                    <StackPanel x:Name="PageSystem" Visibility="Collapsed">
+                        <Border Style="{StaticResource PanelBox}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionEyebrow}" Text="WINDOWS INTEGRATION"/>
+                                <CheckBox x:Name="AutoHideWinTaskbarChk" Content="Hide default Windows taskbar while running" Checked="TaskbarOption_Changed" Unchecked="TaskbarOption_Changed"/>
+                                <CheckBox x:Name="HideBatteryChk" Content="Desktop mode (hide battery icons)" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="ShowDesktopStatsChk" Content="Show CPU% pill in dock tray" Checked="Option_Changed" Unchecked="Option_Changed"/>
+                                <CheckBox x:Name="StartWithWindowsChk" Content="Start LiquidDock with Windows" Checked="StartupOption_Changed" Unchecked="StartupOption_Changed"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource PanelBox}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionEyebrow}" Text="SHORTCUTS"/>
+                                <TextBlock Text="Ctrl + Alt + Shift + T   —   Toggle / restore Windows taskbar" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="#D4D4D8" Margin="0,3"/>
+                                <TextBlock Text="Ctrl + Alt + Shift + S   —   Open LiquidDock Studio" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="#D4D4D8" Margin="0,3"/>
+                                <TextBlock Text="Scroll on Wi-Fi / Vol    —   Adjust master volume" FontFamily="Cascadia Mono, Consolas" FontSize="12" Foreground="#A1A1AA" Margin="0,3"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- PAGE 5: Pinned Apps -->
+                    <StackPanel x:Name="PagePins" Visibility="Collapsed">
+                        <Border Style="{StaticResource PanelBox}">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <TextBlock Style="{StaticResource SectionEyebrow}" Text="PINNED APPS" DockPanel.Dock="Left" Margin="0" VerticalAlignment="Center"/>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                        <Button Style="{StaticResource ActionBtn}" Content="Add App..." Click="AddAppBtn_Click" Margin="0,0,8,0"/>
+                                        <Button Style="{StaticResource ActionBtn}" Content="Import Windows Pins" Click="ReimportPinsBtn_Click"/>
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <ListBox x:Name="PinnedAppsList"
+                                         Height="260"
+                                         Background="#0D0D0F"
+                                         BorderBrush="#25252B"
+                                         Foreground="#F4F4F5"
+                                         DisplayMemberPath="Name"
+                                         Margin="0,0,0,12"/>
+
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource ActionBtn}" Content="Move Up" Click="MoveUpBtn_Click" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource ActionBtn}" Content="Move Down" Click="MoveDownBtn_Click" Margin="0,0,8,0"/>
+                                    <Button Style="{StaticResource ActionBtn}" Content="Remove" Click="RemovePinBtn_Click"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Studio Footer Bar -->
+            <Border Grid.Row="3" Background="#141417" BorderBrush="#232328" BorderThickness="0,1,0,0" Padding="18,0">
+                <DockPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                        <Button Style="{StaticResource ActionBtn}" Content="Toggle Win Taskbar" Click="RestoreTaskbarBtn_Click" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource ActionBtn}" Background="#2E1619" BorderBrush="#4C2025" Foreground="#FCA5A5" Content="Quit &amp; Restore" Click="QuitBtn_Click"/>
+                    </StackPanel>
+
+                    <Button Style="{StaticResource PrimaryBtn}"
+                            Content="Done"
+                            DockPanel.Dock="Right"
+                            HorizontalAlignment="Right"
+                            Padding="22,7"
+                            Click="DoneBtn_Click"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

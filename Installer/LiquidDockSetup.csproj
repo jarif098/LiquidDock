@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <AssemblyName>LiquidDock-Setup</AssemblyName>
+    <ApplicationIcon>..\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\Assets\app-logo.png" LogicalName="LiquidDockSetup.app-logo.png" />
+    <EmbeddedResource Include="..\Assets\app.ico" LogicalName="LiquidDockSetup.app.ico" />
+    <EmbeddedResource Include="..\dist\LiquidDock-Portable\LiquidDock.exe" LogicalName="LiquidDockSetup.LiquidDock.exe" />
+  </ItemGroup>
+
+</Project>

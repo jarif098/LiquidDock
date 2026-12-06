@@ -1,0 +1,373 @@
+<Window x:Class="LiquidDock.Views.NotchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="{x:Null}"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        Width="490"
+        Height="195"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+    <Window.Resources>
+        <Style x:Key="NotchTopIconButton" TargetType="Button">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="2,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#01000000" CornerRadius="7">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#26FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="MediaTransportButton" TargetType="Button">
+            <Setter Property="Width" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Margin" Value="4,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="#01000000" CornerRadius="17">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#22FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Canvas x:Name="RootCanvas" Background="{x:Null}" ClipToBounds="False">
+        <Canvas.RenderTransform>
+            <TranslateTransform x:Name="NotchSlideTransform" X="0" Y="0"/>
+        </Canvas.RenderTransform>
+
+        <!-- Soft outer shadow -->
+        <Path x:Name="NotchShadowPath"
+              IsHitTestVisible="False"
+              Fill="#68000000">
+            <Path.Effect>
+                <BlurEffect x:Name="NotchShadowBlur" Radius="18"/>
+            </Path.Effect>
+        </Path>
+
+        <!-- Notch body with concave top ears & rounded bottom corners -->
+        <Path x:Name="NotchBodyPath"
+              Fill="#F508090C"
+              Stroke="#24FFFFFF"
+              StrokeThickness="0.9"
+              IsHitTestVisible="True"
+              MouseRightButtonUp="Notch_MouseRightButtonUp" />
+
+        <!-- Compact Idle Pill Content -->
+        <Grid x:Name="CompactContent"
+              Height="30"
+              IsHitTestVisible="False">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Mini album cover / fallback sunset icon -->
+            <Border Grid.Column="0"
+                    Width="18" Height="18"
+                    CornerRadius="5"
+                    Margin="12,0,8,0"
+                    VerticalAlignment="Center"
+                    ClipToBounds="True">
+                <Grid>
+                    <Border>
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                <GradientStop Color="#E87DA8" Offset="0"/>
+                                <GradientStop Color="#6678DE" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                    <Ellipse Width="9" Height="9" Fill="#FDE08D" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Image x:Name="CompactAlbumImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+                </Grid>
+            </Border>
+
+            <!-- Compact status / song text -->
+            <TextBlock x:Name="CompactStatusText"
+                       Grid.Column="1"
+                       Text="LiquidDock"
+                       Foreground="#EBF0F7"
+                       FontFamily="Segoe UI Variable Text, Segoe UI"
+                       FontSize="11.5"
+                       FontWeight="Medium"
+                       TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center"/>
+
+            <!-- Equalizer bars / clock dot -->
+            <StackPanel x:Name="CompactEqPanel"
+                        Grid.Column="2"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Margin="8,0,12,0">
+                <Border x:Name="EqBar1" Width="2.5" Height="6" CornerRadius="1.2" Background="#7EC8FF" Margin="1,0" VerticalAlignment="Center"/>
+                <Border x:Name="EqBar2" Width="2.5" Height="11" CornerRadius="1.2" Background="#9BD7FF" Margin="1,0" VerticalAlignment="Center"/>
+                <Border x:Name="EqBar3" Width="2.5" Height="8" CornerRadius="1.2" Background="#7EC8FF" Margin="1,0" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- Expanded Card Content (matches Screenshot 2) -->
+        <Grid x:Name="ExpandedContent"
+              Opacity="0"
+              Visibility="Collapsed"
+              Margin="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="28"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Top Icon Strip + Gear Icon -->
+            <Grid Grid.Row="0" Margin="16,4,14,0">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <!-- 1. Music / Media tab -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Media Player" Click="TabMusic_Click">
+                        <Path x:Name="TabMusicIcon" Fill="#FFFFFF" Width="12" Height="12" Stretch="Uniform"
+                              Data="M12,3V13.55C11.41,13.21 10.73,13 10,13A4,4 0 0,0 6,17A4,4 0 0,0 10,21A4,4 0 0,0 14,17V7H18V3H12Z"/>
+                    </Button>
+                    <!-- 2. Browser / Web -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Open Browser" Click="TabBrowser_Click">
+                        <Path Fill="#8D95A2" Width="12" Height="12" Stretch="Uniform"
+                              Data="M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2M11,19.93C7.05,19.44 4,16.08 4,12C4,11.38 4.08,10.79 4.21,10.21L9,15V16A2,2 0 0,0 11,18M17.9,17.39C17.64,16.58 16.9,16 16,16H15V13A1,1 0 0,0 14,12H8V10H10A1,1 0 0,0 11,9V7H13A2,2 0 0,0 15,5V4.59C17.93,5.78 20,8.65 20,12C20,14.08 19.2,15.97 17.9,17.39Z"/>
+                    </Button>
+                    <!-- 3. Notifications -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Notifications (Win+N)" Click="TabNotifications_Click">
+                        <Path Fill="#8D95A2" Width="12" Height="12" Stretch="Uniform"
+                              Data="M21,19V20H3V19L5,17V11C5,7.9 7.03,5.17 10,4.29C10,4.19 10,4.1 10,4A2,2 0 0,1 12,2A2,2 0 0,1 14,4C14,4.1 14,4.19 14,4.29C16.97,5.17 19,7.9 19,11V17L21,19M14,21A2,2 0 0,1 12,23A2,2 0 0,1 10,21"/>
+                    </Button>
+                    <!-- 4. Downloads Shelf -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Recent Downloads" Click="TabDownloads_Click">
+                        <Path x:Name="TabDownloadsIcon" Fill="#8D95A2" Width="12" Height="12" Stretch="Uniform"
+                              Data="M5,20H19V18H5M19,9H15V3H9V9H5L12,16L19,9Z"/>
+                    </Button>
+                    <!-- 5. System Monitor / Power -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="System &amp; Performance" Click="TabSystem_Click">
+                        <Path x:Name="TabSystemIcon" Fill="#8D95A2" Width="12" Height="12" Stretch="Uniform"
+                              Data="M9,3V5H7A2,2 0 0,0 5,7V9H3V11H5V13H3V15H5V17A2,2 0 0,0 7,19H9V21H11V19H13V21H15V19H17A2,2 0 0,0 19,17V15H21V13H19V11H21V9H19V7A2,2 0 0,0 17,5H15V3H13V5H11V3H9M7,7H17V17H7V7M9,9V15H15V9H9Z"/>
+                    </Button>
+                    <!-- 6. Apps / Start -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Start / Apps" Click="TabApps_Click">
+                        <Path Fill="#8D95A2" Width="11" Height="11" Stretch="Uniform"
+                              Data="M3,3H10V10H3V3M14,3H21V10H14V3M3,14H10V21H3V14M14,14H21V21H14V14Z"/>
+                    </Button>
+                    <!-- 7. Sliders / Volume -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Quick Volume &amp; Controls" Click="TabSliders_Click">
+                        <Path x:Name="TabSlidersIcon" Fill="#8D95A2" Width="12" Height="12" Stretch="Uniform"
+                              Data="M3,17V19H9V17H3M3,5V7H13V5H3M13,21V19H21V17H13V15H11V21H13M7,9V11H3V13H7V15H9V9H7M21,13V11H11V13H21M15,9H17V7H21V5H17V3H15V9Z"/>
+                    </Button>
+                    <!-- 8. Task View -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Task View (Win+Tab)" Click="TabTaskView_Click">
+                        <Path Fill="#8D95A2" Width="11" Height="11" Stretch="Uniform"
+                              Data="M4,4H8V8H4V4M10,4H14V8H10V4M16,4H20V8H16V4M4,10H8V14H4V10M10,10H14V14H10V10M16,10H20V14H16V10M4,16H8V20H4V16M10,16H14V20H10V16M16,16H20V20H16V16Z"/>
+                    </Button>
+                    <!-- 9. Audio Devices / Cast -->
+                    <Button Style="{StaticResource NotchTopIconButton}" ToolTip="Audio Output &amp; Devices (Win+K)" Click="TabAudioDevices_Click">
+                        <Path Fill="#8D95A2" Width="12" Height="12" Stretch="Uniform"
+                              Data="M12,1A9,9 0 0,0 3,10V17A3,3 0 0,0 6,20H9V12H5V10A7,7 0 0,1 12,3A7,7 0 0,1 19,10V12H15V20H18A3,3 0 0,0 21,17V10A9,9 0 0,0 12,1Z"/>
+                    </Button>
+                </StackPanel>
+
+                <!-- Gear / Settings icon on right -->
+                <Button Style="{StaticResource NotchTopIconButton}"
+                        HorizontalAlignment="Right"
+                        ToolTip="LiquidDock Settings"
+                        Click="SettingsGear_Click">
+                    <Path Fill="#8D95A2" Width="12" Height="12" Stretch="Uniform"
+                          Data="M12,15.5A3.5,3.5 0 0,1 8.5,12A3.5,3.5 0 0,1 12,8.5A3.5,3.5 0 0,1 15.5,12A3.5,3.5 0 0,1 12,15.5M19.43,12.97C19.47,12.65 19.5,12.33 19.5,12C19.5,11.67 19.47,11.34 19.43,11L21.54,9.37C21.73,9.22 21.78,8.95 21.66,8.73L19.66,5.27C19.54,5.05 19.27,4.96 19.05,5.05L16.56,6.05C16.04,5.66 15.5,5.32 14.87,5.07L14.5,2.42C14.46,2.18 14.25,2 14,2H10C9.75,2 9.54,2.18 9.5,2.42L9.13,5.07C8.5,5.32 7.96,5.66 7.44,6.05L4.95,5.05C4.73,4.96 4.46,5.05 4.34,5.27L2.34,8.73C2.21,8.95 2.27,9.22 2.46,9.37L4.57,11C4.53,11.34 4.5,11.67 4.5,12C4.5,12.33 4.53,12.65 4.57,12.97L2.46,14.63C2.27,14.78 2.21,15.05 2.34,15.27L4.34,18.73C4.46,18.95 4.73,19.03 4.95,18.95L7.44,17.94C7.96,18.34 8.5,18.68 9.13,18.93L9.5,21.58C9.54,21.82 9.75,22 10,22H14C14.25,22 14.46,21.82 14.5,21.58L14.87,18.93C15.5,18.67 16.04,18.34 16.56,17.94L19.05,18.95C19.27,19.03 19.54,18.95 19.66,18.73L21.66,15.27C21.78,15.05 21.73,14.78 21.54,14.63L19.43,12.97Z"/>
+                </Button>
+            </Grid>
+
+            <!-- PANEL 1: Media View (default, matches Screenshot 2) -->
+            <Grid x:Name="MediaPanel" Grid.Row="1" Margin="18,6,18,12">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="78"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Rounded Album Art Card with Sunset Fallback -->
+                    <Border Grid.Column="0" Width="76" Height="76" CornerRadius="14" ClipToBounds="True" VerticalAlignment="Center">
+                        <Grid>
+                            <!-- Iconic sunset gradient fallback -->
+                            <Border>
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0.1,0" EndPoint="0.9,1">
+                                        <GradientStop Color="#E87DA8" Offset="0.0"/>
+                                        <GradientStop Color="#968FD9" Offset="0.48"/>
+                                        <GradientStop Color="#4960D8" Offset="1.0"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+                            <Ellipse Width="36" Height="36" Fill="#FFE194" Margin="0,-6,0,0" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <StackPanel VerticalAlignment="Bottom" Margin="0,0,0,4">
+                                <Rectangle Height="1.3" Fill="#1E1F3A" Margin="0,2"/>
+                                <Rectangle Height="1.3" Fill="#1E1F3A" Margin="0,2"/>
+                                <Rectangle Height="1.3" Fill="#1E1F3A" Margin="0,2"/>
+                                <Rectangle Height="1.3" Fill="#1E1F3A" Margin="0,2"/>
+                                <Rectangle Height="1.3" Fill="#1E1F3A" Margin="0,2"/>
+                            </StackPanel>
+
+                            <!-- Live SMTC Album Thumbnail -->
+                            <Image x:Name="ExpandedAlbumImage" Stretch="UniformToFill" Visibility="Collapsed"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Track Info & Media Buttons -->
+                    <Grid Grid.Column="1" Margin="14,2,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0">
+                            <TextBlock x:Name="TrackTitleText"
+                                       Text="No Media Playing"
+                                       Foreground="#FFFFFF"
+                                       FontFamily="Segoe UI Variable Display, Segoe UI"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="TrackArtistText"
+                                       Text="Play audio or video in any app"
+                                       Foreground="#8F98A6"
+                                       FontFamily="Segoe UI Variable Text, Segoe UI"
+                                       FontSize="12"
+                                       Margin="0,1,0,0"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1"
+                                    Orientation="Horizontal"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="-16,4,0,0">
+                            <Button Style="{StaticResource MediaTransportButton}" ToolTip="Previous" Click="PrevButton_Click">
+                                <Path Fill="#6E7682" Width="15" Height="13" Stretch="Uniform"
+                                      Data="M11,18V6L2.5,12L11,18M20.5,18V6L12,12L20.5,18Z"/>
+                            </Button>
+                            <Button Style="{StaticResource MediaTransportButton}" ToolTip="Play / Pause" Click="PlayPauseButton_Click">
+                                <Path x:Name="PlayPauseGlyph" Fill="#FFFFFF" Width="16" Height="16" Stretch="Uniform"
+                                      Data="M8,5.14V19.14L19,12.14L8,5.14Z"/>
+                            </Button>
+                            <Button Style="{StaticResource MediaTransportButton}" ToolTip="Next" Click="NextButton_Click">
+                                <Path Fill="#6E7682" Width="15" Height="13" Stretch="Uniform"
+                                      Data="M13,6V18L21.5,12M4,18L12.5,12L4,6V18Z"/>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+
+                <!-- Bottom Progress Bar & Timestamps -->
+                <Grid Grid.Row="1" Margin="0,8,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,3">
+                        <TextBlock x:Name="ElapsedTimeText"
+                                   Text="0:00"
+                                   Foreground="#8D95A2"
+                                   FontFamily="Segoe UI Variable Text, Segoe UI"
+                                   FontSize="10.5"
+                                   HorizontalAlignment="Left"/>
+                        <TextBlock x:Name="RemainingTimeText"
+                                   Text="-0:00"
+                                   Foreground="#8D95A2"
+                                   FontFamily="Segoe UI Variable Text, Segoe UI"
+                                   FontSize="10.5"
+                                   HorizontalAlignment="Right"/>
+                    </Grid>
+
+                    <!-- Interactive Seek Track -->
+                    <Grid x:Name="SeekBarHitArea"
+                          Grid.Row="1"
+                          Height="10"
+                          Background="#01000000"
+                          Cursor="Hand"
+                          MouseLeftButtonUp="SeekBar_MouseLeftButtonUp">
+                        <Border Height="4" CornerRadius="2" Background="#3B4048" VerticalAlignment="Center"/>
+                        <Border x:Name="SeekBarFill"
+                                Height="4"
+                                Width="0"
+                                HorizontalAlignment="Left"
+                                VerticalAlignment="Center"
+                                CornerRadius="2"
+                                Background="#FFFFFF"/>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- PANEL 2: Quick Sliders View -->
+            <StackPanel x:Name="SlidersPanel" Grid.Row="1" Margin="20,12,20,14" Visibility="Collapsed" VerticalAlignment="Center">
+                <TextBlock Text="Quick Sound &amp; Dock" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="40"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Volume" Foreground="#AAB4C3" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Slider x:Name="NotchVolumeSlider" Grid.Column="1" Minimum="0" Maximum="100" ValueChanged="NotchVolumeSlider_ValueChanged" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="NotchVolumeLabel" Grid.Column="2" Text="50%" Foreground="#FFFFFF" FontSize="12" TextAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,4,0,0">
+                    <Button Content="Mute / Unmute" Click="NotchMute_Click" Padding="10,5" Margin="0,0,8,0" Background="#24FFFFFF" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand"/>
+                    <Button Content="Open Settings" Click="SettingsGear_Click" Padding="10,5" Background="#2C6EF2" Foreground="#FFFFFF" BorderThickness="0" Cursor="Hand"/>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- PANEL 3: System & Performance View -->
+            <StackPanel x:Name="SystemPanel" Grid.Row="1" Margin="20,8,20,12" Visibility="Collapsed" VerticalAlignment="Center">
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock x:Name="SystemHeaderText" Text="Desktop System Monitor" Foreground="#FFFFFF" FontSize="13" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                    <Button Content="Task Mgr" Click="OpenTaskMgr_Click" HorizontalAlignment="Right" Padding="8,2" FontSize="11" Background="#24FFFFFF" Foreground="#E5EDF7" BorderThickness="0" Cursor="Hand"/>
+                </DockPanel>
+                <TextBlock x:Name="SystemBatteryDetailText" Text="CPU: --%  •  RAM: --%" Foreground="#D4DCE7" FontSize="12" Margin="0,2"/>
+                <TextBlock x:Name="SystemTimeDetailText" Text="Network: --" Foreground="#9EA9B8" FontSize="11.5" Margin="0,2"/>
+                <TextBlock x:Name="SystemScreenDetailText" Text="Display: --" Foreground="#9EA9B8" FontSize="11.5" Margin="0,2"/>
+            </StackPanel>
+
+            <!-- PANEL 4: Recent Downloads View -->
+            <StackPanel x:Name="DownloadsPanel" Grid.Row="1" Margin="20,8,20,12" Visibility="Collapsed">
+                <DockPanel Margin="0,0,0,6">
+                    <TextBlock Text="Recent Downloads" Foreground="#FFFFFF" FontSize="12.5" FontWeight="SemiBold" DockPanel.Dock="Left"/>
+                    <Button Content="Open Folder" Click="OpenDownloadsFolder_Click" HorizontalAlignment="Right" Padding="8,2" FontSize="11" Background="#24FFFFFF" Foreground="#E5EDF7" BorderThickness="0" Cursor="Hand"/>
+                </DockPanel>
+                <StackPanel x:Name="DownloadsListPanel"/>
+            </StackPanel>
+        </Grid>
+    </Canvas>
+</Window>
